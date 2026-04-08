@@ -1,20 +1,30 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import ical, { VCalendar, VEvent } from 'node-ical';
-import createCalendar from 'ical-generator';
+import createCalendar, {
+  ICalEventClass,
+  ICalEventStatus,
+  ICalEventTransparency,
+} from 'ical-generator';
 import { getFeeds } from '../../lib/feeds';
-import { FILTERS } from './filters';
+import { FilterFn, UpdateFn } from '../../lib/types';
+import { FILTERS, UPDATERS } from './modifiers';
 
 /**
- * Get the filter function for a feed based on the slug
+ * Get the modifier functions for a feed based on its slug
  *
  * @param feed
  */
-export function getFilter(feed: string): FilterFn {
+export function getModifiers(feed: string): { filter: FilterFn; update: UpdateFn } {
   // extract slug
   const slug = feed.replace(/_[^_]+$/, '');
 
-  // return defined filter or the default 'no-op'
-  return FILTERS[slug] ?? (() => true);
+  // defined filter or the default to include
+  const filter = FILTERS[slug] ?? (() => true);
+
+  // defined update or the default identity
+  const update = UPDATERS[slug] ?? ((item) => item);
+
+  return { filter, update };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -27,8 +37,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(404).send('Feed configuration not found.');
   }
 
-  // get filter function
-  const filter = getFilter(feed);
+  // get filter and update functions
+  const { filter, update } = getModifiers(feed);
 
   try {
     // load original feed
@@ -47,13 +57,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (isVEvent(component)) {
         // determine whether to keep it
         if (filter(component)) {
+          // make changes
+          const updated = update(component);
+
+          // add to calendar
           custom.createEvent({
-            start: component.start,
-            end: component.end,
-            summary: component.summary,
-            description: component.description,
-            location: component.location,
-            id: component.uid,
+            id: updated.uid,
+            sequence: updated.sequence ? Number(updated.sequence) : undefined,
+            start: updated.start,
+            end: updated.end,
+            recurrenceId: updated.recurrenceid,
+            stamp: updated.dtstamp,
+            allDay: updated.datetype === 'date',
+            summary: updated.summary,
+            location: updated.location,
+            description: updated.description,
+            status: updated.status as ICalEventStatus,
+            url: updated.url,
+            transparency: updated.transparency as ICalEventTransparency,
+            created: updated.created,
+            lastModified: updated.lastmodified,
+            class: updated.class as ICalEventClass,
+            repeating: updated.rrule,
           });
         }
       }
