@@ -2,18 +2,19 @@
   "name": "opt-ics",
   "version": "1.0.0",
   "description": "High-performance ICS feed proxy",
-  "main": "api/calendar/[slug].ts",
+  "main": "api/calendar/[feed].ts",
   "dependencies": {
     "@vercel/node": "^3.0.0",
     "ical-generator": "^8.0.0",
     "node-ical": "^0.18.0"
   },
   "scripts": {
-    "dev": "vercel dev",
+    "add-feed": "ts-node scripts/add-feed.ts",
     "format": "prettier --write .",
     "prepare": "husky"
   },
   "devDependencies": {
+    "dotenv": "^17.4.1",
     "husky": "^9.1.7",
     "prettier": "^3.8.1",
     "typescript": "^5.0.0",

@@ -10,7 +10,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // 2. Discover slugs from structured feed env vars
-  const slugs = getFeeds().map((f) => f.slug);
+  const slugs = getFeeds().map((f) => f.feed);
 
   try {
     // 3. Ping each slug to trigger the 'stale-while-revalidate' logic
