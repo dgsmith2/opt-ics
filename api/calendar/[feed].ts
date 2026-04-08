@@ -7,7 +7,7 @@ import createCalendar, {
 } from 'ical-generator';
 import { getFeeds } from '../../lib/feeds';
 import { FilterFn, UpdateFn } from '../../lib/types';
-import { FILTERS, UPDATERS } from './modifiers';
+import { FILTERS, UPDATERS } from '../../lib/modifiers';
 
 /**
  * Get the modifier functions for a feed based on its slug

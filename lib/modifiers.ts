@@ -1,4 +1,4 @@
-import { FilterFn, UpdateFn } from '../../lib/types';
+import { FilterFn, UpdateFn } from './types';
 import { RRule } from 'rrule';
 
 export const FILTERS: Record<string, FilterFn> = {
